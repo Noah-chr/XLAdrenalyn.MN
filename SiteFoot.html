@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LIGUE MANAGER FOOT</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0b0f14;
+  --panel:#121a26;
+  --border:#1e2a3a;
+  --text:#fff;
+  --muted:#9aa4b2;
+  --gold:#f2c94c;
+  --red:#ff3b5c;
+  --blue:#3bbcff;
+  --green:#3dff8b;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Inter;
+}
+
+body{
+ background:
+ var(--bg); 
+ color:var(--text); 
+ line-height:1.6;
+ radial-gradient(circle at top left,#152131 0%,#0b0f14 40%),
+ radial-gradient(circle at bottom right,#1b1628 0%,#0b0f14 40%);
+ background-attachment:fixed;
+}
+
+/* HEADER */
+header{
+  position:sticky;
+  top:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 20px;
+  background:rgba(10,14,20,0.96);
+  border-bottom:1px solid var(--border);
+  z-index:1000;
+  backdrop-filter:blur(8px);
+}
+
+.logo{
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+nav button{
+  background:none;
+  border:none;
+  color:var(--muted);
+  margin:0 8px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+nav button:hover{color:var(--gold)}
+nav button.active{color:var(--gold)}
+
+/* TICKER */
+.ticker{
+  background:#0f1622;
+  border-bottom:1px solid var(--border);
+  padding:10px;
+  overflow:hidden;
+}
+
+.ticker span{
+  display:inline-block;
+  white-space:nowrap;
+  animation:scroll 18s linear infinite;
+  color:var(--muted);
+}
+
+@keyframes scroll{
+  from{transform:translateX(100%)}
+  to{transform:translateX(-100%)}
+}
+
+/* HERO */
+.hero{
+  height:48vh;
+  background:url('https://tse3.mm.bing.net/th/id/OIP.0M3gcv5I4s3fRJIb44aDfgHaDr') center/cover;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.65);
+}
+
+.hero h1{
+  position:relative;
+  text-align:center;
+  font-size:32px;
+  font-weight:800;
+  text-shadow:0 6px 20px black;
+}
+
+/* SECTIONS */
+section{
+  display:none;
+  padding:35px;
+}
+
+section.active{display:block}
+
+/* TITRES */
+h2{
+  border-left:5px solid var(--gold);
+  padding-left:12px;
+  margin-bottom:20px;
+}
+
+/* CARDS */
+.card{
+  background:linear-gradient(180deg, var(--panel), #0f1622);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  margin-bottom:16px;
+  transition:0.2s;
+}
+
+.legend-card{
+ border:1px solid #f2c94c;
+ box-shadow:
+ 0 0 15px rgba(242,201,76,.3),
+ 0 0 40px rgba(242,201,76,.15);
+}
+
+.card:hover{
+  transform:translateY(-3px);
+  border-color:var(--gold);
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:16px;
+}
+
+/* IMAGE */
+.player-img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+
+/* BADGES */
+.badge{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:6px;
+  font-size:12px;
+  margin-top:6px;
+  font-weight:700;
+}
+
+.red{background:var(--red)}
+.blue{background:var(--blue);color:#000}
+.green{background:var(--green);color:#000}
+
+/* TABLE */
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid var(--border);
+}
+
+th{
+  color:var(--gold);
+  text-align:left;
+}
+
+td{color:var(--muted)}
+
+.live-badge{
+background:#ff3b5c;
+padding:4px 10px;
+border-radius:20px;
+font-size:12px;
+font-weight:800;
+animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+0%{opacity:1}
+50%{opacity:.5}
+100%{opacity:1}
+}
+
+.score{
+font-size:36px;
+font-weight:800;
+color:var(--gold);
+margin:10px 0;
+}
+
+.goal{
+padding:10px;
+margin:8px 0;
+background:#182230;
+border-left:4px solid #3dff8b;
+border-radius:6px;
+}
+
+.transfer-bar{
+height:12px;
+background:#1e2a3a;
+border-radius:20px;
+overflow:hidden;
+margin-top:5px;
+}
+
+.transfer-fill{
+height:100%;
+background:linear-gradient(90deg,#f2c94c,#ff3b5c);
+}
+</style>
+</head>
+
+<script>
+
+let minute=78;
+
+const news=[
+
+"🚨 Haaland réclame un entretien avec sa direction.",
+"🧤 Maignan réalise un arrêt exceptionnel.",
+"⚽ Rodri tente sa chance à 25 mètres.",
+"💣 L'Équipe 1 prépare une offre de 90M€.",
+"🚨 Vinícius toujours surveillé par SuperA.",
+"⚽ Occasion énorme pour Sørloth.",
+"🟨 Carton jaune pour Haaland.",
+"📡 Arda Güler devient une cible prioritaire."
+
+];
+
+setInterval(()=>{
+
+minute++;
+
+if(minute<=90){
+document.getElementById("minute").innerHTML=minute+"'";
+}
+
+},5000);
+
+setInterval(()=>{
+
+const random=news[Math.floor(Math.random()*news.length)];
+
+const feed=document.getElementById("feed");
+
+feed.innerHTML=
+"<p>"+random+"</p><hr style='margin:8px 0;border-color:#1e2a3a;'>"
++feed.innerHTML;
+
+},7000);
+
+</script>
+
+<body>
+
+<header>
+<div class="logo">LIGUE MANAGER FOOT</div>
+<nav>
+<button class="active" onclick="show(0)">Accueil</button>
+<button onclick="show(1)">Les Best</button>
+<button onclick="show(2)">Mercato</button>
+<button onclick="show(3)">Ligues</button>
+<button onclick="show(4)">News</button>
+<button onclick="show(5)">Stats</button>
+<button onclick="show(6)">LIVE</button>
+<button onclick="show(7)">Joueurs</button>
+<button onclick="show(8)">Records</button>
+<button onclick="show(9)">Galerie</button>
+</nav>
+</header>
+
+<div class="ticker">
+<span>🚨 MERCATO LIVE — Rodri Ballon d’Or — Mbappé intouchable — Maignan Gant d’Or — Sørloth 7x BO — Haaland rumeurs — Guerre des ligues 🚨</span>
+</div>
+
+<div class="hero">
+<h1>XL Adrenalyn Cup<br>L’univers ultime du football de cartes</h1>
+</div>
+
+<!-- ACCUEIL -->
+<section class="active">
+<h2>🔥 Le Prime de l’Info</h2>
+
+<div class="card">
+<p>Bienvenue dans le centre névralgique du football de cartes. Ici, chaque joueur est une légende, chaque saison une guerre.</p>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<img class="player-img" src="https://cdn.britannica.com/39/239139-050-49A950D1.jpg">
+<h3>Mbappé (300)</h3>
+<p>Carte mythique — SérieA</p>
+<span class="badge red">INTOUCHABLE</span>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://tse4.mm.bing.net/th/id/OIP.oxmz8yv5-mmvA27JiF9JNQHaE7">
+<h3>Vinícius Jr</h3>
+<p>Limited Edition — LigueA</p>
+<span class="badge blue">STAR</span>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://tse2.mm.bing.net/th/id/OIP.juDVG6FgH9qnhOVDS_bWEgHaE8">
+<h3>Rodri</h3>
+<p>Ballon d’Or Saison 18</p>
+<span class="badge green">CHAMPION</span>
+</div>
+
+</div>
+</section>
+
+<!-- 🏆Ballon et Gant D'or🏆 -->
+<section>
+
+<h2>🏆 Les Best de la Saison 18</h2>
+
+<div class="card">
+<img class="player-img" src="https://tse2.mm.bing.net/th/id/OIP.juDVG6FgH9qnhOVDS_bWEgHaE8">
+<h3>Rodri - L’architecte de la révolution</h3>
+<p>
+Rodri a transformé la Saison 18 en renversement historique. Meneur invisible mais omniprésent, il contrôle le tempo de chaque match et offre à son équipe une 10e Ligue des Champions.
+</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://www.leparisien.fr/resizer/BbeCHa5vr6fdalVl0dSD0F3_oOY=/932x582/cloudfront-eu-central-1.images.arcpublishing.com/leparisien/ADZYRHCECJBXDCW4O4QMFVZ6TI.jpg">
+<h3>Mike Maignan - Le mur moderne</h3>
+<p>
+Gardien de la Saison 18. Réflexes impossibles, arrêts décisifs en demi-finales européennes. Il est devenu une référence mondiale du poste.
+</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://cdn.britannica.com/39/239139-050-49A950D1.jpg">
+<h3>Mbappé - La domination absolue</h3>
+<p>
+Carte 300 mythique. Aucun défenseur n’a trouvé de solution durable. Il reste l’arme ultime du jeu.
+</p>
+</div>
+
+<!-- 🏛️ PANTHÉON COMPLET -->
+<div class="card">
+<h2>🏛️ LE PANTHÉON OFFICIEL DE LA LIGUE (SAISONS 10 À 19)</h2>
+
+<div style="overflow-x:auto;">
+<table>
+<tr>
+<th>Saison</th>
+<th>Ballon d’Or</th>
+<th>Gant d’Or</th>
+<th>Contexte</th>
+</tr>
+
+<tr><td>S10</td><td>Gravenberch</td><td>Costa</td><td>Inauguration historique</td></tr>
+<tr><td>S11</td><td>Sørloth</td><td>Maignan</td><td>Début de domination SuperA</td></tr>
+<tr><td>S12</td><td>Sørloth</td><td>Maignan</td><td>Double couronne confirmée</td></tr>
+<tr><td>S13</td><td>Minjae Kim</td><td>Nyland</td><td>Révolution défensive</td></tr>
+<tr><td>S14</td><td>Sørloth</td><td>Nyland</td><td>Retour du duo légendaire</td></tr>
+<tr><td>S15</td><td>Sørloth</td><td>Nyland</td><td>Domination totale</td></tr>
+<tr><td>S16</td><td>Sørloth</td><td>Nyland</td><td>Empire absolu</td></tr>
+<tr><td>S17</td><td>Sørloth</td><td>Nyland</td><td>Dynastie intacte</td></tr>
+<tr><td>S18</td><td>Sørloth</td><td>Nyland</td><td>Chef-d’œuvre historique</td></tr>
+<tr><td>S19</td><td>Rodri</td><td>Maignan</td><td>Chute de l’hégémonie</td></tr>
+
+</table>
+</div>
+
+</div>
+
+</section>
+
+<!-- ================= MERCATO ================= -->
+<section>
+
+<h2>💰 Mercato - Guerre des clubs</h2>
+
+<div class="card">
+<h3>🔴 Dossier Mbappé — statut INTÉGRAL</h3>
+<p>
+Kylian Mbappé reste la pièce maîtresse du football mondial de cartes. Malgré plusieurs approches de la SérieA, le joueur est déclaré "intransférable".
+</p>
+<p>
+💰 Valeur estimée : 180M€ + bonus impossibles<br>
+📌 Position : verrouillé par la direction<br>
+⚠️ Rumeur : une clause secrète pourrait être activée si un projet européen échoue
+</p>
+</div>
+
+<div class="card">
+<h3>🔵 Vinícius Jr — guerre des enchères</h3>
+<p>
+Trois ligues sont en concurrence directe pour le Brésilien. La LigueA veut en faire le visage de sa génération, tandis que la SuperA prépare une offensive discrète.
+</p>
+<p>
+💰 Offre actuelle la plus haute : 125M€ (SuperA Équipe 4)<br>
+📊 Probabilité de départ : 62%<br>
+🔥 Situation : négociations ouvertes, tension maximale
+</p>
+</div>
+
+<div class="card">
+<h3>🧠 Kevin De Bruyne — le cerveau stratégique</h3>
+<p>
+Considéré comme le joueur le plus influent du marché. Chaque équipe veut construire son système autour de lui.
+</p>
+<p>
+💰 Valeur : 70M€<br>
+📌 Statut : transfert possible mais sous conditions tactiques<br>
+⚠️ Clause spéciale : demande un rôle de leader total
+</p>
+</div>
+
+<div class="card">
+<h3>🚨 Erling Haaland — frustration grandissante</h3>
+<p>
+Le cyborg norvégien commence à montrer des signes d’agacement. Écrasé médiatiquement par Sørloth en SuperA, il chercherait un nouveau projet.
+</p>
+<p>
+💬 Phrase leakée : "Je veux redevenir numéro 1, peu importe le prix."<br>
+💰 Estimation : 150M€<br>
+📊 Intérêt : SérieA + SuperA Équipe 5
+</p>
+</div>
+
+<div class="card">
+<h3>⚔️ Opération secrète — alliance anti-Mbappé</h3>
+<p>
+Une coalition entre deux clubs de SérieA et un club de SuperA aurait été formée pour bloquer les ressources autour de Mbappé.
+</p>
+<p>
+🎯 Objectif : empêcher les transferts de stars secondaires vers son équipe<br>
+📌 Nom de code : "Black Shield Project"<br>
+⚠️ Risque : explosion diplomatique entre ligues
+</p>
+</div>
+
+<div class="card">
+<h3>💣 Dossier surprise — Arda Güler</h3>
+<p>
+Le jeune prodige turc est devenu la cible numéro 1 des clubs à budget moyen. Plusieurs offres inférieures à 30M€ ont déjà été rejetées.
+</p>
+<p>
+💰 Prix demandé : 38M€<br>
+🔥 Style : futur crack créatif<br>
+📊 Clubs intéressés : Équipe 3 SérieA / LigueA Équipe 2
+</p>
+</div>
+
+<div class="card">
+<h3>📡 DERNIÈRE MINUTE</h3>
+<p>
+Le marché est en état de veille critique. Les agents attendent l’ouverture officielle de la Saison 19 pour déclencher une vague de transferts historiques.
+</p>
+<p>
+⚠️ Budget total combiné des clubs : 420M€<br>
+⚠️ Joueurs concernés par mouvement : 17 stars majeures<br>
+⚠️ Niveau de chaos estimé : MAXIMUM
+</p>
+</div>
+
+</section>
+
+<!-- LIGUES -->
+<section>
+
+<h2>📊 Chronique des Ligues</h2>
+
+<div class="card">
+
+<h3>🇪🇺 BILAN DES COUPES D’EUROPE</h3>
+
+<p><strong>🏆 Ligue des Champions</strong></p>
+<p>🥇 Vainqueur : SuperA — Équipe 5</p>
+<p>🥈 Finaliste : LigueA — Équipe 2</p>
+
+<br>
+
+<p><strong>🏆 Europa League</strong></p>
+<p>🥇 Vainqueur : SérieA — Équipe 5</p>
+<p>🥈 Finaliste : SuperA — Équipe 4</p>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h3>🔴 SuperA</h3>
+<p><strong>Classement</strong></p>
+<p>1. Équipe 5 — 10 pts</p>
+<p>2. Équipe 3 — 8 pts</p>
+<p>3. Équipe 4 — 4 pts</p>
+<p>4. Équipe 2 — 2 pts</p>
+<p>5. Équipe 1 — 0 pts</p>
+
+<p><br><strong>Analyse :</strong><br>
+L’empire Sørloth a dominé la ligue pendant 8 saisons avant de s’effondrer face à Rodri.
+</p>
+</div>
+
+<div class="card">
+<h3>🔵 SérieA</h3>
+<p><strong>Classement</strong></p>
+<p>1. Équipe 2 — 10 pts</p>
+<p>2. Équipe 5 — 10 pts</p>
+<p>3. Équipe 4 — 4 pts</p>
+<p>4. Équipe 3 — 4 pts</p>
+<p>5. Équipe 1 — 0 pts</p>
+
+<p><br><strong>Analyse :</strong><br>
+Ligue ultra compétitive dominée par Mbappé mais toujours sous pression tactique.
+</p>
+</div>
+
+<div class="card">
+<h3>🟢 LigueA</h3>
+<p><strong>Classement</strong></p>
+<p>1. Équipe 2 — 10 pts</p>
+<p>2. Équipe 3 — 9 pts</p>
+<p>3. Équipe 5 — 5 pts</p>
+<p>4. Équipe 4 — 4 pts</p>
+<p>5. Équipe 1 — 0 pts</p>
+
+<p><br><strong>Analyse :</strong><br>
+Championnat créatif basé sur les jeunes talents et les surprises permanentes.
+</p>
+</div>
+
+</div>
+
+</section>
+
+<!-- NEWS -->
+<section>
+
+<h2>📰 Breaking News</h2>
+
+<div class="card">🚨 Vinícius Jr dans le viseur de SuperA</div>
+<div class="card">💣 Rodri négociations secrètes en SérieA</div>
+<div class="card">✈️ Palmer veut quitter SuperA</div>
+<div class="card">🧤 Maignan meilleur gardien du monde</div>
+
+<div class="card">
+<h3>🔥 FLASH : MERCATO EXPLOSIF</h3>
+<p>
+Les clubs préparent une guerre économique sans précédent. L’Équipe 1 dispose d’un budget de 90M€ et menace de bouleverser tout le marché.
+Rodri est la cible principale, tandis que Haaland envisage un départ choc vers un club rival.
+</p>
+</div>
+
+</section>
+
+<!-- ================= STATS ================= -->
+<section>
+
+<h2>📈 Statistiques globales</h2>
+
+<div class="grid">
+
+<div class="card"><h3>18</h3><p>Saisons jouées</p></div>
+<div class="card"><h3>1250</h3><p>Matchs simulés</p></div>
+<div class="card"><h3>320</h3><p>Transferts réalisés</p></div>
+<div class="card"><h3>7</h3><p>Ballons d’Or Sørloth</p></div>
+
+</div>
+
+<!-- 🏆 DOSSIER SPECIAL -->
+<div class="card">
+
+<h2>👑 DOSSIER SPÉCIAL — STATS DE FOLIE (SAISON 19)</h2>
+
+<p>
+Pour fêter le lancement de la Saison 19, voici un dossier spécial regroupant les records les plus fous de la ligue.
+</p>
+
+<br>
+
+<h3>👑 LE ROI ALEXANDER SØRLOTH (SUPA)</h3>
+<p>
+• 70% de domination mondiale sur les Ballons d’Or (7 sur 10)<br>
+• 5 Ballons d’Or consécutifs (S14 → S18), record absolu<br>
+• Sauveur de la Saison 18 : doublé à 2-2 dans un match décisif pour la 2e place SuperA<br>
+</p>
+
+<br>
+
+<h3>🧤 LES FAIDITS DES GARDIENS (NYLAND vs MAIGNAN)</h3>
+<p>
+• Nyland : 6 Gants d’Or consécutifs (S13 → S18), dynastie invaincue<br>
+• Maignan : double règne initial (S11-S12) + retour légendaire en S19<br>
+• SérieA S18 : 3 clean sheets sur 4 matchs, domination totale<br>
+• But encaissé à la 90e minute du dernier match uniquement<br>
+</p>
+
+<br>
+
+<h3>⚡ ANOMALIES — SAISON 18</h3>
+<p>
+• Attaquant 249 (LigueA) : triplé dès le premier match + domination totale<br>
+• Défense 228 (SérieA Équipe 5) : seulement 3 buts encaissés en 4 matchs<br>
+• Milieu 255 (SuperA) : 13 buts en 4 matchs (3.25/match)<br>
+</p>
+
+<br>
+
+<h3>🌍 GÉNÉRAL & LONGÉVITÉ</h3>
+<p>
+• Gravenberch, Kim, Rodri : seuls vainqueurs “one-shot” du système<br>
+• Diogo Costa : 100% de réussite (1 saison = 1 trophée)<br>
+• Équipe 3 LigueA : 4 buts seulement mais vice-champion (meilleure défense historique)<br>
+</p>
+
+<br>
+
+<p>
+🏛️ CONCLUSION : La ligue est dominée par des dynasties quasi impossibles à briser, mais chaque saison crée une anomalie capable de renverser l’histoire.
+</p>
+
+</div>
+
+</section>
+
+<!-- ================= LIVE ================= -->
+<section>
+
+<h2>🔴 LIVE CENTER</h2>
+
+<div class="card">
+
+<span class="live-badge">● EN DIRECT</span>
+
+<h3 style="margin-top:15px;">🏆 CHOC DE SUPERA</h3>
+
+<div id="minute">78'</div>
+
+<div class="score">
+Équipe 3 2 - 2 Équipe 5
+</div>
+
+<div id="events">
+
+<div class="goal">
+⚽ 12' Sørloth ouvre le score.
+</div>
+
+<div class="goal">
+⚽ 29' Haaland double la mise.
+</div>
+
+<div class="goal">
+⚽ 66' Rodri relance l'Équipe 5.
+</div>
+
+<div class="goal">
+⚽ 78' Gravenberch égalise !
+</div>
+
+</div>
+
+</div>
+
+
+<div class="grid">
+
+<div class="card">
+<h3>🔵 SérieA</h3>
+
+<p class="live-badge">LIVE</p>
+
+<div class="score">
+E2 1 - 0 E5
+</div>
+
+<p>
+⚽ De Bruyne 44'
+</p>
+
+<p>
+🧤 Maignan : 6 arrêts
+</p>
+
+</div>
+
+<div class="card">
+<h3>🟢 LigueA</h3>
+
+<p class="live-badge">LIVE</p>
+
+<div class="score">
+E2 2 - 1 E3
+</div>
+
+<p>
+⚽ Attaquant 249
+<br>
+⚽ Bruno Fernandes
+<br>
+⚽ Kubo
+</p>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>📡 FIL INFO MERCATO</h3>
+
+<div id="feed">
+
+<p>🚨 Rodri observé dans les bureaux de SérieA.</p>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>👑 COURSE AU BALLON D'OR</h3>
+
+<p>Rodri - 94 pts</p>
+<p>Sørloth - 91 pts</p>
+<p>Mbappé - 89 pts</p>
+
+</div>
+
+<div class="card">
+
+<h3>💰 TEMPÉRATURE MERCATO</h3>
+
+<p>Rodri ➜ SérieA</p>
+<div class="transfer-bar">
+<div class="transfer-fill" style="width:90%"></div>
+</div>
+
+<br>
+
+<p>Haaland ➜ Équipe 5</p>
+<div class="transfer-bar">
+<div class="transfer-fill" style="width:75%"></div>
+</div>
+
+<br>
+
+<p>Vinícius ➜ SuperA</p>
+<div class="transfer-bar">
+<div class="transfer-fill" style="width:60%"></div>
+</div>
+
+</div>
+
+</section>
+
+<!-- ================= 👤Joueurs👤 ================= -->
+<section>
+
+<h2>👤 Profils des Légendes</h2>
+
+<div class="grid">
+
+<div class="card">
+<img class="player-img" src="https://cdn.britannica.com/39/239139-050-49A950D1.jpg">
+<h3>⚡ Kylian Mbappé</h3>
+<p>Carte : 300</p>
+<p>Ligue : SérieA</p>
+<p>Statut : Intouchable</p>
+<p>Ballons d'Or : 0</p>
+<p>Influence : 99/100</p>
+<span class="badge red">LÉGENDE ACTIVE</span>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://www.getfootballnewsfrance.com/assets/1003043423-scaled.jpg">
+<h3>👑 Alexander Sørloth</h3>
+<p>Ballons d'Or : 7</p>
+<p>Record absolu</p>
+<p>Dynastie : S11 → S18</p>
+<p>Réputation : 100/100</p>
+<span class="badge green">ROI DE SUPERA</span>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://tse2.mm.bing.net/th/id/OIP.juDVG6FgH9qnhOVDS_bWEgHaE8">
+<h3>🧠 Rodri</h3>
+<p>Ballon d'Or S19</p>
+<p>Fin de l'empire Sørloth</p>
+<p>Vision du jeu : 98</p>
+<span class="badge blue">RÉVOLUTION</span>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://www.leparisien.fr/resizer/BbeCHa5vr6fdalVl0dSD0F3_oOY=/932x582/cloudfront-eu-central-1.images.arcpublishing.com/leparisien/ADZYRHCECJBXDCW4O4QMFVZ6TI.jpg">
+<h3>🧤 Mike Maignan</h3>
+<p>Gants d'Or : 3</p>
+<p>Retour historique S19</p>
+<p>Clean Sheets : 35</p>
+<span class="badge green">MUR</span>
+</div>
+
+</div>
+
+</section>
+
+<!-- ================= 👑Record🧤 ================= -->
+<section>
+
+<h2>🏆 Records Historiques</h2>
+
+<div class="grid">
+
+<div class="card">
+<img class="player-img" src="https://www.getfootballnewsfrance.com/assets/1003043423-scaled.jpg">
+<h3>👑 Plus de Ballons d'Or</h3>
+<h1>7</h1>
+<p>Alexander Sørloth</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://tse4.mm.bing.net/th/id/OIP.b4XRcy1b9IwwOY8ClkairwHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3">
+<h3>🧤 Plus de Gants d'Or</h3>
+<h1>6</h1>
+<p>Ørjan Nyland</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://cdn.britannica.com/39/239139-050-49A950D1.jpg">
+<h3>💰 Plus grosse valeur</h3>
+<h1>300</h1>
+<p>Kylian Mbappé</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://www.getfootballnewsfrance.com/assets/1003043423-scaled.jpg">
+<img class="player-img" src="https://tse4.mm.bing.net/th/id/OIP.b4XRcy1b9IwwOY8ClkairwHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3">
+<h3>🏆 Dynastie la plus longue</h3>
+<h1>8 saisons</h1>
+<p>Sørloth & Nyland</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://media.istockphoto.com/id/1197582798/fr/photo/le-ballon-de-football-sest-envol%C3%A9-dans-le-but-le-ballon-de-football-plie-le-filet-sur-fond-de.jpg?s=612x612&w=0&k=20&c=n7NtYKdVBU67otG-08iEK2tEfBogBR0s4gUge1TS9no=">
+<h3>⚽ Match le plus prolifique</h3>
+<h1>7 buts</h1>
+<p>Record SuperA</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://icdn.psgtalk.com/wp-content/uploads/2022/10/marquinhos-brazil-v-ghana-friendly-2022.jpg">
+<h3>🛡️ Meilleure défense</h3>
+<h1>271</h1>
+<p>Marquinos</p>
+</div>
+
+</div>
+
+</section>
+
+<!-- ================= Galerie ================= -->
+<section>
+
+<h2>📸 Galerie des Légendes</h2>
+
+<div class="grid">
+
+<div class="card">
+<img class="player-img" src="https://cdn.britannica.com/39/239139-050-49A950D1.jpg">
+<h3>Mbappé</h3>
+<p>La carte parfaite.</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://tse2.mm.bing.net/th/id/OIP.juDVG6FgH9qnhOVDS_bWEgHaE8">
+<h3>Rodri</h3>
+<p>Le révolutionnaire.</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://www.leparisien.fr/resizer/BbeCHa5vr6fdalVl0dSD0F3_oOY=/932x582/cloudfront-eu-central-1.images.arcpublishing.com/leparisien/ADZYRHCECJBXDCW4O4QMFVZ6TI.jpg">
+<h3>Maignan</h3>
+<p>Le dernier rempart.</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://www.getfootballnewsfrance.com/assets/1003043423-scaled.jpg">
+<h3>👑 Sørloth</h3>
+<p>7 Ballons d'Or.</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://tse4.mm.bing.net/th/id/OIP.b4XRcy1b9IwwOY8ClkairwHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3">
+<h3>🧤 Nyland</h3>
+<p>6 Gants d'Or.</p>
+</div>
+
+<div class="card">
+<img class="player-img" src="https://www.sportscasting.com/uk/wp-content/uploads/sites/3/2024/10/Screenshot-2024-10-10-at-20.28.55.jpg">
+<h3>⚡ Haaland</h3>
+<p>Le cyborg norvégien.</p>
+</div>
+
+</div>
+
+</section>
+
+<script>
+function show(i){
+let s=document.querySelectorAll("section");
+let b=document.querySelectorAll("nav button");
+
+s.forEach(x=>x.classList.remove("active"));
+b.forEach(x=>x.classList.remove("active"));
+
+s[i].classList.add("active");
+b[i].classList.add("active");
+}
+</script>
+
+</body>
+</html>
